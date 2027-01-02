@@ -547,4 +547,266 @@ export default function App() {
           <>
             <form
               onSubmit={handleAddStudy}
-              classN
+                            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <h2 className="font-semibold">{t.addStudy}</h2>
+              <input
+                type="text"
+                required
+                placeholder={t.name}
+                value={studyName}
+                onChange={(e) => setStudyName(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  placeholder={t.area}
+                  value={studyArea}
+                  onChange={(e) => setStudyArea(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+                />
+                <input
+                  type="text"
+                  placeholder={t.publication}
+                  value={studyPub}
+                  onChange={(e) => setStudyPub(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+                />
+              </div>
+              <input
+                type="text"
+                placeholder={t.contact}
+                value={studyContact}
+                onChange={(e) => setStudyContact(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+              />
+              <input
+                type="text"
+                placeholder="Lesson / Notes"
+                value={studyNotes}
+                onChange={(e) => setStudyNotes(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+              />
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-sky-600 py-2.5 text-sm font-medium text-white"
+              >
+                {t.save}
+              </button>
+            </form>
+
+            <section className="space-y-2">
+              {state.studies.length === 0 ? (
+                <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+                  {t.noStudies}
+                </p>
+              ) : (
+                state.studies.map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold">{s.name}</p>
+                        <p className="text-xs text-slate-500">
+                          {[s.area, s.publication].filter(Boolean).join(" • ")}
+                        </p>
+                        {s.notes && <p className="mt-1 text-sm">{s.notes}</p>}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => toggleStudyActive(s.id)}
+                          className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                            s.active !== false
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                              : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {s.active !== false ? "Active" : "Paused"}
+                        </button>
+                        <button
+                          onClick={() => deleteStudy(s.id)}
+                          className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-medium text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+                        >
+                          Del
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </section>
+          </>
+        )}
+
+        {tab === "report" && (
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="font-semibold">{t.report}</h2>
+            <pre className="whitespace-pre-wrap rounded-xl bg-slate-100 p-4 text-sm dark:bg-slate-800">
+              {reportText}
+            </pre>
+            <button
+              onClick={handleCopyReport}
+              className="w-full rounded-xl bg-sky-600 py-2.5 text-sm font-medium text-white"
+            >
+              {copied ? t.copied : t.copyReport}
+            </button>
+          </section>
+        )}
+
+        {tab === "settings" && (
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="font-semibold">{t.settings}</h2>
+
+            <label className="block text-xs">
+              Name
+              <input
+                type="text"
+                value={state.settings.name}
+                onChange={(e) => updateSetting("name", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+              />
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs">
+                {t.role}
+                <select
+                  value={state.settings.role}
+                  onChange={(e) => updateSetting("role", e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="Publisher">Publisher</option>
+                  <option value="Auxiliary Pioneer">Auxiliary Pioneer</option>
+                  <option value="Regular Pioneer">Regular Pioneer</option>
+                </select>
+              </label>
+
+              <label className="text-xs">
+                {t.goalHours}
+                <input
+                  type="number"
+                  min="0"
+                  value={state.settings.goalHours}
+                  onChange={(e) => updateSetting("goalHours", Number(e.target.value))}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs">
+                {t.theme}
+                <select
+                  value={state.settings.theme}
+                  onChange={(e) => updateSetting("theme", e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="system">{t.system}</option>
+                  <option value="light">{t.light}</option>
+                  <option value="dark">{t.dark}</option>
+                </select>
+              </label>
+
+              <label className="text-xs">
+                {t.language}
+                <select
+                  value={state.settings.language}
+                  onChange={(e) => updateSetting("language", e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="tl">Tagalog</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs">
+                {t.dateFormat}
+                <select
+                  value={state.settings.dateFormat}
+                  onChange={(e) => updateSetting("dateFormat", e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                  <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                  <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                </select>
+              </label>
+
+              <label className="text-xs">
+                {t.daysBefore}
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={state.settings.reminderDaysBefore}
+                  onChange={(e) => updateSetting("reminderDaysBefore", Number(e.target.value))}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+                />
+              </label>
+            </div>
+
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={state.settings.reminderEnabled}
+                onChange={(e) => updateSetting("reminderEnabled", e.target.checked)}
+              />
+              {t.reminder}
+            </label>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                onClick={handleExport}
+                className="rounded-xl bg-slate-800 px-4 py-2 text-sm text-white dark:bg-slate-700"
+              >
+                {t.exportJson}
+              </button>
+              <label className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-sm dark:border-slate-700">
+                {t.importJson}
+                <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
+              </label>
+              <button
+                onClick={() => {
+                  if (confirm("Reset all logs, studies, and settings?")) {
+                    setState(DEFAULT_STATE);
+                  }
+                }}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm text-white"
+              >
+                {t.resetAll}
+              </button>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <nav className="fixed bottom-0 inset-x-0 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-xl grid-cols-5 text-center text-xs">
+          {[
+            ["home", t.home],
+            ["timer", t.timer],
+            ["studies", t.studies],
+            ["report", t.report],
+            ["settings", t.settings],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`py-3 font-medium ${
+                tab === key ? "text-sky-600 dark:text-sky-400" : "text-slate-500"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
